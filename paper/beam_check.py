@@ -2,7 +2,7 @@
 
 Not part of the frozen analysis plan (exploratory, reported as such in the manuscript).
 Model: shaft between the ring tapes with nominal diameter d (I = pi d^4 / 64), steel E = 205 GPa,
-supports at the outer hook edges (+-362.5 mm), plates at the sleeve stop + (i - 1/2) * plate thickness,
+supports at the outer hook edges (+-362.5 mm), plates at sleeve stop + (i - 1/2) * plate thickness,
 collar behind the last plate. The bending moment is constant between the supports and decreases
 linearly outside them. Delta_ring = integral_0^r (r - x) * M(x) / (E I) dx.
 

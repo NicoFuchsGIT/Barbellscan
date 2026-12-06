@@ -69,7 +69,8 @@ def main():
     ax.text(75, (bl[1] + c[1]) / 2 - 25, "D1", color="#1f5fbf", fontsize=10, va="center")
     ax.add_artist(FancyArrowPatch((-60, rl[1]), (-60, c[1]), arrowstyle="<->", mutation_scale=10,
                                   color="#2e8b57", lw=1.2))
-    ax.text(-75, (rl[1] + c[1]) / 2, "D_ring", color="#2e8b57", fontsize=10, va="center", ha="right")
+    ax.text(-75, (rl[1] + c[1]) / 2, "D_ring", color="#2e8b57", fontsize=10, va="center",
+            ha="right")
 
     # annotations
     ax.annotate("end-cap ball\n(Ø 15 mm)", xy=br, xytext=(1000, -230), fontsize=8, ha="center",
