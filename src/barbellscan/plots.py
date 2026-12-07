@@ -13,7 +13,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 
-from .config import BarCatalog  # noqa: E402
+from .config import AnalysisConfig, BarCatalog  # noqa: E402
 
 # Farbe und Markerform je Kategorie; drei Farbtöne, die auch bei Farbfehlsichtigkeit trennbar sind,
 # die einzelne Gewichtheberstange neutral. Die Form trägt die Kategorie zusätzlich.
@@ -305,6 +305,98 @@ def plot_h2(bars: pd.DataFrame, h2: pd.DataFrame, categories: dict[str, str]):
     return fig
 
 
+PHASE_STYLE = {"up": ("#2a78d6", "Loading (+1 plate per side)"),
+               "down": ("#eb6834", "Unloading (−1 plate per side)")}  # fmt: skip
+
+
+def plot_loading_protocol(cfg: AnalysisConfig, n_bars: int | None = None):
+    """Belastungsprotokoll: Zusatzmasse je Foto in einem Zyklus und die Zyklen je Stange.
+
+    Oben ein Zyklus (Stufe 0 … ``final_step``, ein Foto je Stufe), unten die Abfolge der Zyklen
+    mit dem Neukleben der Bänder dazwischen. Alle Werte kommen aus ``cfg.schedule()``.
+    """
+    steps = cfg.schedule()
+    x = np.array([s.step for s in steps])
+    m = np.array([s.added_mass_kg for s in steps])
+    plates = np.array([s.plates_per_side for s in steps])
+    peak, n_steps, n_cycles = cfg.peak_step, len(steps), len(cfg.cycles)
+    m_max = m.max()
+
+    fig, (ax, ax2) = plt.subplots(
+        2, 1, figsize=(7.4, 5.6), height_ratios=(3.2, 1.0), layout="constrained"
+    )
+
+    # --- ein Zyklus ---
+    for phase, sl in (("up", slice(0, peak + 1)), ("down", slice(peak, None))):
+        color, label = PHASE_STYLE[phase]
+        ax.plot(x[sl], m[sl], color=color, lw=1.6, label=label, zorder=2)
+    for s in steps:
+        color = PHASE_STYLE["up" if s.step <= peak else "down"][0]
+        ax.plot(s.step, s.added_mass_kg, "o", ms=7, mfc="white", mec=color, mew=1.6, zorder=3)
+        ax.annotate(
+            f"{s.added_mass_kg:.0f}", (s.step, s.added_mass_kg), xytext=(0, 7),
+            textcoords="offset points", ha="center", fontsize=7.5, color=INK,
+        )  # fmt: skip
+    ax.axvline(peak, color=GRID, lw=1.0, zorder=1)
+    ax.set_xticks(x, [f"{i}\n{p}" for i, p in zip(x, plates, strict=True)])
+    ax.set_xlabel("Step (one photograph each)  /  plates per side", color=INK)
+    ax.set_ylabel("Added mass (kg)")
+    ax.set_xlim(-0.7, x[-1] + 0.7)
+    ax.set_ylim(-25, m_max * 1.62)
+    ax.set_yticks(np.arange(0, m_max + 1, 100))
+    ax.legend(loc="lower center", fontsize=8)
+
+    p_kg, c_kg = cfg.plate_mass_kg, cfg.collar_mass_kg
+    ax.text(
+        0.01, 0.98,
+        f"Added mass = 2 × (n × {p_kg:g} kg + {c_kg:g} kg collar), n ≥ 1\n"
+        "excludes the mass of the barbell; step 0 and 16: empty bar\n"
+        "plates pushed against the sleeve flanges,\n"
+        "collars directly outside the outermost plate",
+        transform=ax.transAxes, fontsize=7.5, color=MUTED, va="top", linespacing=1.4,
+        bbox={"facecolor": "white", "edgecolor": "none", "pad": 2},
+    )  # fmt: skip
+    ax.text(
+        1.0, 0.98,
+        "At every step:\n"
+        "1  remove marker end caps\n"
+        "2  add / remove one plate per side\n"
+        "3  refit end caps\n"
+        "4  wait until the bar stops oscillating\n"
+        "5  take one photograph",
+        transform=ax.transAxes, fontsize=7.5, color=MUTED, va="top", ha="right",
+        linespacing=1.4, bbox={"facecolor": "white", "edgecolor": "none", "pad": 2},
+    )  # fmt: skip
+    ax.set_title(
+        f"One cycle: {n_steps} photographs, 0 → {m_max:.0f} → 0 kg added mass",
+        loc="left", fontweight="bold", fontsize=10,
+    )  # fmt: skip
+
+    # --- Zyklen je Stange ---
+    for k, cyc in enumerate(cfg.cycles):
+        xs = x + k * (n_steps + 1)
+        ax2.plot(xs, m, color=INK, lw=1.0)
+        ax2.plot(xs, m, "o", ms=2.2, color=INK)
+        ax2.text(xs.mean(), m_max * 1.08, f"Cycle {cyc}", ha="center", va="bottom", fontsize=8)
+        if k:
+            xb = xs[0] - 1
+            ax2.vlines(xb, -m_max * 0.05, m_max * 1.25, color=MUTED, lw=0.8, ls="--")
+            ax2.text(xb, -m_max * 0.12, "tape removed\nand reapplied", ha="center", va="top",
+                     fontsize=7, color=MUTED)  # fmt: skip
+    total = n_cycles * n_steps
+    summary = f"{n_cycles} cycles × {n_steps} photographs = {total} per barbell"
+    if n_bars:
+        summary += f";  {n_bars} barbells → {n_bars * total} photographs"
+    ax2.set_title(summary, loc="left", fontsize=9)
+    ax2.set_ylim(-m_max * 0.45, m_max * 1.3)
+    ax2.set_yticks([0, m_max])
+    ax2.set_xticks([])
+    ax2.grid(False)
+    ax2.spines["bottom"].set_visible(False)
+    ax2.set_ylabel("kg")
+    return fig
+
+
 def make_all(
     deflection: pd.DataFrame,
     cycles: pd.DataFrame,
@@ -312,8 +404,12 @@ def make_all(
     catalog: BarCatalog,
     out_dir: Path,
     formats: tuple[str, ...] = ("png",),
+    cfg: AnalysisConfig | None = None,
 ) -> list[Path]:
-    """Alle Abbildungen nach ``out_dir`` schreiben; gibt die Pfade zurück."""
+    """Alle Abbildungen nach ``out_dir`` schreiben; gibt die Pfade zurück.
+
+    Mit ``cfg`` kommt das Belastungsprotokoll (``loading_protocol``) dazu.
+    """
     out_dir.mkdir(parents=True, exist_ok=True)
     categories = {b.bar_id: b.category for b in catalog.bars}
     paths: list[Path] = []
@@ -345,4 +441,7 @@ def make_all(
         if {"bars", "h2"} <= set(tables):
             fig = plot_h2(tables["bars"], tables["h2"], categories)
             paths += _save(fig, out_dir, "h2_elasticity", formats)
+        if cfg is not None:
+            fig = plot_loading_protocol(cfg, n_bars=len(catalog.bars))
+            paths += _save(fig, out_dir, "loading_protocol", formats)
     return paths

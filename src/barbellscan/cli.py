@@ -203,11 +203,12 @@ def plot(
     stats_dir: Path = Path("data/derived/stats"),
     out_dir: Path = Path("data/plots"),
     bars: Path = BARS,
+    analysis: Path = ANALYSIS,
     fmt: Annotated[
         list[str] | None, typer.Option(help="Dateiformat (mehrfach angebbar), z. B. png, pdf, svg")
     ] = None,
 ) -> None:
-    """Abbildungen aus den Tabellen von `deflect` und `stats` (Kurven, Nachgiebigkeit, H1, H2)."""
+    """Abbildungen aus `deflect` und `stats` (Kurven, H1, H2) und das Belastungsprotokoll."""
     from .plots import make_all
 
     tables = {p.stem: pd.read_csv(p) for p in sorted(stats_dir.glob("*.csv"))}
@@ -220,6 +221,7 @@ def plot(
         load_bars(bars),
         out_dir,
         tuple(fmt or ["png"]),
+        cfg=load_analysis(analysis),
     )
     for path in paths:
         typer.echo(f"  {path}")

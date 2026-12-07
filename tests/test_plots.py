@@ -2,7 +2,7 @@ import pandas as pd
 
 from barbellscan.config import load_analysis, load_bars
 from barbellscan.deflection import add_deflection, cycle_summary
-from barbellscan.plots import _spread_labels, bar_label, make_all
+from barbellscan.plots import _spread_labels, bar_label, make_all, plot_loading_protocol
 from barbellscan.stats import run_all
 from test_stats import _tracking
 
@@ -22,8 +22,9 @@ def test_make_all_writes_every_figure(tmp_path):
     bars, cfg = load_bars(), load_analysis()
     df = add_deflection(_tracking(noise=0.05, seed=1), bars, cfg)
     cyc = cycle_summary(df, cfg)
-    paths = make_all(df, cyc, run_all(cyc, bars, cfg), bars, tmp_path, ("png",))
+    paths = make_all(df, cyc, run_all(cyc, bars, cfg), bars, tmp_path, ("png",), cfg=cfg)
     assert {p.stem for p in paths} == {
+        "loading_protocol",
         "load_deflection_grid",
         "dring_vs_moment_grid",
         "load_deflection_overview",
@@ -34,3 +35,13 @@ def test_make_all_writes_every_figure(tmp_path):
     assert all(p.stat().st_size > 10_000 for p in paths)
     # ohne Statistik-Tabellen entstehen nur die Kurven
     assert len(make_all(df, cyc, {}, bars, tmp_path / "curves")) == 3
+
+
+def test_loading_protocol_follows_schedule():
+    cfg = load_analysis()
+    fig = plot_loading_protocol(cfg, n_bars=13)
+    ax, ax2 = fig.axes
+    up, down = ax.lines[:2]
+    assert list(up.get_ydata()) == [0, 55, 105, 155, 205, 255, 305, 355, 405]
+    assert list(down.get_ydata()) == [405, 355, 305, 255, 205, 155, 105, 55, 0]
+    assert "663 photographs" in ax2.get_title(loc="left")
