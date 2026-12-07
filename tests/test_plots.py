@@ -39,9 +39,9 @@ def test_make_all_writes_every_figure(tmp_path):
 
 def test_loading_protocol_follows_schedule():
     cfg = load_analysis()
-    fig = plot_loading_protocol(cfg, n_bars=13)
-    ax, ax2 = fig.axes
+    fig = plot_loading_protocol(cfg)
+    (ax,) = fig.axes
     up, down = ax.lines[:2]
     assert list(up.get_ydata()) == [0, 55, 105, 155, 205, 255, 305, 355, 405]
     assert list(down.get_ydata()) == [405, 355, 305, 255, 205, 155, 105, 55, 0]
-    assert "663 photographs" in ax2.get_title(loc="left")
+    assert "17 photographs" in ax.get_title(loc="left")
