@@ -90,6 +90,15 @@ def _save(fig, out_dir: Path, name: str, formats: tuple[str, ...]) -> list[Path]
     return paths
 
 
+def _step_mean_sd(deflection: pd.DataFrame, x: str, y: str) -> pd.DataFrame:
+    """Mittel und SD über die Zyklen je Stange, Stufe und Phase (``x`` gemittelt, ``y`` mit SD)."""
+    d = deflection.dropna(subset=[x, y])
+    g = d.groupby(["bar_id", "step", "phase"], as_index=False)
+    out = g.agg(x=(x, "mean"), y=(y, "mean"), sd=(y, "std"), n=(y, "size"))
+    out["sd"] = out["sd"].fillna(0.0)
+    return out.sort_values(["bar_id", "step"])
+
+
 def _grid(n: int, ncols: int = 5, panel=(2.5, 2.1)):
     nrows = int(np.ceil(n / ncols))
     fig, axes = plt.subplots(
@@ -119,22 +128,29 @@ def plot_curve_grid(
     title: str,
     fit_line: bool,
 ):
-    """Eine Kachel je Stange: Belastung gefüllt, Entlastung hohl, alle Zyklen übereinander."""
+    """Eine Kachel je Stange: Mittel ± SD der Zyklen je Stufe (Belastung voll, Entlastung hohl)."""
     order = _bar_order(cycles, categories)
     fig, axes, grid = _grid(len(order))
     cyc_mean = cycles.groupby("bar_id")[
         ["slope_mm_per_kg", "intercept_mm", "compliance_mm_per_100kg"]
     ].mean()
+    ms = _step_mean_sd(deflection, x, y)
     for ax, bar_id in zip(axes, order, strict=True):
         colour, marker, _ = _style(categories.get(bar_id, ""))
-        d = deflection[deflection["bar_id"] == bar_id].dropna(subset=[x, y])
+        d = ms[ms["bar_id"] == bar_id]
         up, down = d[d["phase"] == "up"], d[d["phase"] != "up"]
         if fit_line:
-            xs = np.array([0.0, up[x].max()])
+            xs = np.array([0.0, up["x"].max()])
             row = cyc_mean.loc[bar_id]
             ax.plot(xs, row["intercept_mm"] + row["slope_mm_per_kg"] * xs, color=MUTED, lw=1)
-        ax.plot(down[x], down[y], marker, mfc="white", mec=colour, mew=0.9, ms=4.5, ls="")
-        ax.plot(up[x], up[y], marker, color=colour, mec="white", mew=0.5, ms=4.5, ls="")
+        ax.errorbar(
+            down["x"], down["y"], yerr=down["sd"], fmt=marker, mfc="white", mec=colour,
+            mew=0.9, ms=4.5, ecolor=colour, elinewidth=0.8, capsize=1.5,
+        )  # fmt: skip
+        ax.errorbar(
+            up["x"], up["y"], yerr=up["sd"], fmt=marker, color=colour, mec="white",
+            mew=0.5, ms=4.5, ecolor=colour, elinewidth=0.8, capsize=1.5,
+        )  # fmt: skip
         c = cyc_mean.loc[bar_id, "compliance_mm_per_100kg"]
         ax.set_title(f"{bar_label(bar_id)}\nc = {c:.1f} mm/100 kg", loc="left")
     for ax in grid[-1]:
@@ -147,7 +163,7 @@ def plot_curve_grid(
         Line2D([], [], color=INK, marker="o", ls="", ms=5, mec="white"),
         Line2D([], [], color=INK, marker="o", ls="", ms=5, mfc="white"),
     ]
-    labels = ["Loading", "Unloading"]
+    labels = ["Loading (mean ± SD)", "Unloading (mean ± SD)"]
     if fit_line:
         handles.append(Line2D([], [], color=MUTED, lw=1))
         labels.append("OLS fit (loading)")
@@ -176,18 +192,20 @@ def _spread_labels(values: np.ndarray, min_gap: float) -> np.ndarray:
 
 
 def plot_overview(deflection: pd.DataFrame, cycles: pd.DataFrame, categories: dict[str, str]):
-    """Alle Stangen in einem Bild: mittlere Belastungskurve, Farbe nach Kategorie."""
+    """Alle Stangen in einem Bild: Belastungskurve, Mittel ± SD der Zyklen, Farbe je Kategorie."""
     order = _bar_order(cycles, categories)
-    up = deflection[deflection["phase"] == "up"].dropna(subset=["delta_d1_mm"])
-    mean = up.groupby(["bar_id", "added_mass_kg"])["delta_d1_mm"].mean().reset_index()
+    up = deflection[deflection["phase"] == "up"]
+    mean = _step_mean_sd(up, "added_mass_kg", "delta_d1_mm").rename(
+        columns={"x": "added_mass_kg", "y": "delta_d1_mm"}
+    )
     fig, ax = plt.subplots(figsize=(8, 5.4), layout="constrained")
     ends = {}
     for bar_id in order:
         colour, marker, _ = _style(categories.get(bar_id, ""))
         d = mean[mean["bar_id"] == bar_id].sort_values("added_mass_kg")
-        ax.plot(
-            d["added_mass_kg"], d["delta_d1_mm"], color=colour, lw=1.6,
-            marker=marker, ms=4.5, mec="white", mew=0.6,
+        ax.errorbar(
+            d["added_mass_kg"], d["delta_d1_mm"], yerr=d["sd"], color=colour, lw=1.6,
+            marker=marker, ms=4.5, mec="white", mew=0.6, elinewidth=0.9, capsize=2,
         )  # fmt: skip
         ends[bar_id] = (d["added_mass_kg"].iloc[-1], d["delta_d1_mm"].iloc[-1])
     y_end = np.array([ends[b][1] for b in order])
@@ -202,31 +220,34 @@ def plot_overview(deflection: pd.DataFrame, cycles: pd.DataFrame, categories: di
     ax.set_xlabel("Added mass (kg)")
     ax.set_ylabel("Centre deflection ΔD1 (mm)")
     ax.set_title(
-        "Deflection under load, mean of loading phases", loc="left", fontsize=11, fontweight="bold"
+        "Centre deflection under load: mean ± SD of three cycles (loading)",
+        loc="left",
+        fontsize=11,
+        fontweight="bold",
     )
     _category_legend(ax, _present(order, categories), loc="upper left")
     return fig
 
 
 def plot_compliance(cycles: pd.DataFrame, bars: pd.DataFrame, categories: dict[str, str]):
-    """Nachgiebigkeit je Stange: Mittel mit 95-%-KI, die drei Zyklen als kleine Punkte."""
+    """Nachgiebigkeit je Stange: Mittel ± SD der drei Zyklen."""
     b = bars.set_index("bar_id").sort_values("compliance_mm_per_100kg_mean")
     fig, ax = plt.subplots(figsize=(7.5, 0.36 * len(b) + 1.4), layout="constrained")
     for i, (bar_id, row) in enumerate(b.iterrows()):
         colour, marker, _ = _style(categories.get(bar_id, ""))
         mean = row["compliance_mm_per_100kg_mean"]
-        lo, hi = row["compliance_mm_per_100kg_ci_low"], row["compliance_mm_per_100kg_ci_high"]
-        pts = cycles.loc[cycles["bar_id"] == bar_id, "compliance_mm_per_100kg"]
-        ax.plot(pts, [i] * len(pts), "|", color=colour, ms=7, mew=1, alpha=0.6)
-        ax.plot([lo, hi], [i, i], color=colour, lw=2, solid_capstyle="round")
-        ax.plot(mean, i, marker, color=colour, ms=7, mec="white", mew=1)
-        ax.text(max(hi, pts.max()) + 0.25, i, f"{mean:.1f}", va="center", fontsize=8, color=INK)
+        sd = row["compliance_mm_per_100kg_sd"]
+        ax.errorbar(
+            mean, i, xerr=sd, fmt=marker, color=colour, ms=7, mec="white", mew=1,
+            ecolor=colour, elinewidth=1.6, capsize=3,
+        )  # fmt: skip
+        ax.text(mean + sd + 0.3, i, f"{mean:.1f} ± {sd:.2f}", va="center", fontsize=8, color=INK)
     ax.set_yticks(range(len(b)), [bar_label(x) for x in b.index])
     ax.tick_params(axis="y", colors=INK, length=0)
     ax.grid(axis="y", visible=False)
     ax.set_xlabel("Compliance c (mm per 100 kg added mass)")
     ax.set_title(
-        "Compliance per bar: mean, 95 % CI and single cycles",
+        "Compliance per bar: mean ± SD of three cycles",
         loc="left", fontsize=11, fontweight="bold",
     )  # fmt: skip
     _category_legend(ax, _present(list(b.index), categories), loc="lower right")
@@ -234,25 +255,29 @@ def plot_compliance(cycles: pd.DataFrame, bars: pd.DataFrame, categories: dict[s
 
 
 def plot_h1(bars: pd.DataFrame, h1: pd.DataFrame):
-    """H1: Nachgiebigkeit der Deadlift- gegen die Power-Stangen."""
+    """H1: Nachgiebigkeit Deadlift- gegen Power-Stangen (Mittel ± SD zwischen Stangen)."""
     res = h1.iloc[0]
     fig, ax = plt.subplots(figsize=(5.2, 4.6), layout="constrained")
     for i, cat in enumerate(("power", "deadlift")):
         colour, marker, label = _style(cat)
         vals = bars.loc[bars["category"] == cat, "compliance_mm_per_100kg_mean"].to_numpy()
-        vals = np.sort(vals)
-        jitter = np.resize([-0.12, 0.0, 0.12, -0.06, 0.06], len(vals))
-        ax.plot(i + jitter, vals, marker, color=colour, ms=8, mec="white", mew=1, ls="")
-        ax.plot([i - 0.22, i + 0.22], [vals.mean()] * 2, color=INK, lw=1.6)
-        ax.text(i + 0.26, vals.mean(), f"{vals.mean():.1f}", va="center", fontsize=9)
+        m, sd = vals.mean(), vals.std(ddof=1)
+        ax.errorbar(
+            i, m, yerr=sd, fmt=marker, color=colour, ms=10, mec="white", mew=1,
+            ecolor=colour, elinewidth=2, capsize=6,
+        )  # fmt: skip
+        ax.text(i + 0.12, m, f"{m:.1f} ± {sd:.1f}", va="center", fontsize=9)
     ax.set_xticks([0, 1], [f"Power bars (n = {int(res['n_power'])})",
                            f"Deadlift bars (n = {int(res['n_deadlift'])})"])  # fmt: skip
     ax.tick_params(axis="x", colors=INK, length=0)
-    ax.set_xlim(-0.5, 1.6)
+    ax.set_xlim(-0.5, 1.7)
     ax.set_ylim(bottom=0)
     ax.grid(axis="x", visible=False)
     ax.set_ylabel("Compliance c (mm per 100 kg)")
-    ax.set_title("H1: deadlift bars vs. power bars", loc="left", fontsize=11, fontweight="bold")
+    ax.set_title(
+        "H1: deadlift bars vs. power bars (mean ± SD between bars)",
+        loc="left", fontsize=11, fontweight="bold",
+    )  # fmt: skip
     ax.text(
         0.03, 0.05,
         f"Difference {res['mean_diff']:.1f} mm/100 kg · Hedges' g = {res['hedges_g']:.1f}\n"
@@ -380,7 +405,7 @@ def make_all(
             deflection, cycles, categories,
             x="added_mass_kg", y="delta_d1_mm",
             xlabel="Added mass (kg)", ylabel="ΔD1 (mm)",
-            title="Centre deflection ΔD1 vs. added mass, three cycles per bar", fit_line=True,
+            title="Centre deflection ΔD1 vs. added mass, mean ± SD of three cycles", fit_line=True,
         )  # fmt: skip
         paths += _save(fig, out_dir, "load_deflection_grid", formats)
         if {"load_moment_kgm", "delta_dring_mm"} <= set(deflection.columns):
@@ -388,7 +413,8 @@ def make_all(
                 deflection, cycles, categories,
                 x="load_moment_kgm", y="delta_dring_mm",
                 xlabel="Load moment (kg·m)", ylabel="ΔD_ring (mm)",
-                title="Deflection between the ring marks ΔD_ring vs. load moment", fit_line=False,
+                title="Ring-chord deflection ΔD_ring vs. load moment, mean ± SD of three cycles",
+                fit_line=False,
             )  # fmt: skip
             paths += _save(fig, out_dir, "dring_vs_moment_grid", formats)
         paths += _save(

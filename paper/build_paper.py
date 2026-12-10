@@ -196,23 +196,30 @@ FIGS = {
         "through the two ring-mark tapes. The loaded bar rests on the outer edges of the hooks "
         "(±362.5 mm). Own illustration.",
     ),
+    "protocol": (
+        PLOTS / "loading_protocol.png", 14.5,
+        "Loading protocol of one cycle",
+        ". One photograph was taken at each of the 17 steps. The added mass comprises plates and "
+        "collars on both sides and excludes the mass of the bar. Each bar was measured in three "
+        "cycles, and the tapes were reapplied between cycles. Own illustration.",
+    ),
     "overview": (
         PLOTS / "load_deflection_overview.png", 14.5,
         "Centre deflection ΔD~1~ against added mass for all 13 bars",
-        ". Loading branch, mean of three cycles per bar; marker shape and colour indicate the "
-        "bar category. Own data.",
+        ". Loading branch, mean ± SD of three cycles per bar. The SD is often smaller than the "
+        "marker. Marker shape and colour indicate the bar category. Own data.",
     ),
     "compliance": (
         PLOTS / "compliance_by_bar.png", 14.0,
         "Compliance c of each bar",
-        ". Markers: mean of three cycles; horizontal lines: 95 % CI; small ticks: individual "
-        "cycles. Bars sorted by compliance. Own data.",
+        ". Mean ± SD of three cycles per bar, sorted by compliance. The SD is often smaller than "
+        "the marker. The 95 % CIs are given in Table 3. Own data.",
     ),
     "h1": (
         PLOTS / "h1_groups.png", 10.5,
         "Compliance of power bars (n = 8) and deadlift bars (n = 3)",
-        ". Points: individual bars (mean of three cycles); horizontal lines: group means. Exact "
-        "one-sided permutation test over all 165 assignments. Own data.",
+        ". Mean ± SD between the bars of each group; each bar entered as the mean of its three "
+        "cycles. Exact one-sided permutation test over all 165 assignments. Own data.",
     ),
     "h2": (
         PLOTS / "h2_elasticity.png", 16.0,
@@ -225,13 +232,14 @@ FIGS = {
     "gridA": (
         PLOTS / "load_deflection_grid.png", 16.0,
         "Centre deflection ΔD~1~ against added mass for each bar",
-        ". All three cycles; filled markers: loading, open markers: unloading; line: OLS fit on "
-        "the loading branch. Own data.",
+        ". Mean ± SD of three cycles at each step; filled markers: loading, open markers: "
+        "unloading; line: OLS fit on the loading branch. Own data.",
     ),
     "gridB": (
         PLOTS / "dring_vs_moment_grid.png", 16.0,
         "Ring-chord deflection ΔD~ring~ against the load moment M for each bar",
-        ". All three cycles, loading and unloading. Own data.",
+        ". Mean ± SD of three cycles at each step; filled markers: loading, open markers: "
+        "unloading. Own data.",
     ),
 }
 

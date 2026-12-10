@@ -18,4 +18,4 @@ uv run --with python-docx python paper/build_paper.py <pfad/zu/soffice.py>
 ```
 Der Build rendert die Datei zweimal mit LibreOffice, um die Seitenzahlen in Inhaltsverzeichnis und Abbildungs-/Tabellenverzeichnis einzutragen. Word aktualisiert beim Öffnen alle Felder (Inhaltsverzeichnis, Verweise).
 
-Gelb markierte Stellen im Dokument sind offen (Personenkennzeichen, Datum, LV-Name, Monolift-Modell, Repository-Link, Unsicherheitsbudget, KI-Dokumentation).
+Gelb markierte Stellen im Dokument sind offen (Personenkennzeichen, Datum, LV-Name, Messtage, Monolift-Modell, Kamera-Firmware, Stativ, Klebeband, Begründung der Gelbschwelle, Repository-Link, Unsicherheitsbudget, KI-Dokumentation).
