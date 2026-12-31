@@ -55,8 +55,11 @@ def main():
     for k in ("ball_l", "ball_r"):
         ax.plot(*pts[k], "o", ms=11, color=YELLOW, mec="black", mew=0.8, zorder=5)
     for k in ("ring_l", "ring_r", "centre"):
-        ax.add_patch(Rectangle((pts[k][0] - 9, pts[k][1] - 9), 18, 18, color=YELLOW, ec="black",
-                               lw=0.6, zorder=5))
+        ax.add_patch(
+            Rectangle(
+                (pts[k][0] - 9, pts[k][1] - 9), 18, 18, color=YELLOW, ec="black", lw=0.6, zorder=5
+            )
+        )
 
     # chords
     bl, br = pts["ball_l"], pts["ball_r"]
@@ -64,27 +67,69 @@ def main():
     rl, rr = pts["ring_l"], pts["ring_r"]
     ax.plot([rl[0] - 60, rr[0] + 60], [rl[1], rr[1]], ls=":", color="#2e8b57", lw=1.5, zorder=4)
     c = pts["centre"]
-    ax.add_artist(FancyArrowPatch((60, bl[1]), (60, c[1]), arrowstyle="<->", mutation_scale=10,
-                                  color="#1f5fbf", lw=1.2))
+    ax.add_artist(
+        FancyArrowPatch(
+            (60, bl[1]), (60, c[1]), arrowstyle="<->", mutation_scale=10, color="#1f5fbf", lw=1.2
+        )
+    )
     ax.text(75, (bl[1] + c[1]) / 2 - 25, "D1", color="#1f5fbf", fontsize=10, va="center")
-    ax.add_artist(FancyArrowPatch((-60, rl[1]), (-60, c[1]), arrowstyle="<->", mutation_scale=10,
-                                  color="#2e8b57", lw=1.2))
-    ax.text(-75, (rl[1] + c[1]) / 2, "D_ring", color="#2e8b57", fontsize=10, va="center",
-            ha="right")
+    ax.add_artist(
+        FancyArrowPatch(
+            (-60, rl[1]), (-60, c[1]), arrowstyle="<->", mutation_scale=10, color="#2e8b57", lw=1.2
+        )
+    )
+    ax.text(
+        -75, (rl[1] + c[1]) / 2, "D_ring", color="#2e8b57", fontsize=10, va="center", ha="right"
+    )
 
     # annotations
-    ax.annotate("end-cap ball\n(Ø 15 mm)", xy=br, xytext=(1000, -230), fontsize=8, ha="center",
-                arrowprops=dict(arrowstyle="-", lw=0.6))
-    ax.annotate("ring-mark tape\n(±405 mm)", xy=rr, xytext=(560, 150), fontsize=8, ha="center",
-                arrowprops=dict(arrowstyle="-", lw=0.6))
-    ax.annotate("centre tape", xy=c, xytext=(0, 150), fontsize=8, ha="center",
-                arrowprops=dict(arrowstyle="-", lw=0.6))
-    ax.annotate("hook (support,\n±362.5 mm)", xy=(362.5, -40), xytext=(250, -150), fontsize=8,
-                ha="center", arrowprops=dict(arrowstyle="-", lw=0.6))
-    ax.annotate("25 kg plates\n(0–8 per side)", xy=(-760, 30), xytext=(-760, 120), fontsize=8,
-                ha="center", arrowprops=dict(arrowstyle="-", lw=0.6))
-    ax.text(-1130, -290, "camera: ~3 m in front, lens axis at hook height (1.26 m)", fontsize=8,
-            color="#333333")
+    ax.annotate(
+        "end-cap ball\n(Ø 15 mm)",
+        xy=br,
+        xytext=(1000, -230),
+        fontsize=8,
+        ha="center",
+        arrowprops=dict(arrowstyle="-", lw=0.6),
+    )
+    ax.annotate(
+        "ring-mark tape\n(±405 mm)",
+        xy=rr,
+        xytext=(560, 150),
+        fontsize=8,
+        ha="center",
+        arrowprops=dict(arrowstyle="-", lw=0.6),
+    )
+    ax.annotate(
+        "centre tape",
+        xy=c,
+        xytext=(0, 150),
+        fontsize=8,
+        ha="center",
+        arrowprops=dict(arrowstyle="-", lw=0.6),
+    )
+    ax.annotate(
+        "hook (support,\n±362.5 mm)",
+        xy=(362.5, -40),
+        xytext=(250, -150),
+        fontsize=8,
+        ha="center",
+        arrowprops=dict(arrowstyle="-", lw=0.6),
+    )
+    ax.annotate(
+        "25 kg plates\n(0–8 per side)",
+        xy=(-760, 30),
+        xytext=(-760, 120),
+        fontsize=8,
+        ha="center",
+        arrowprops=dict(arrowstyle="-", lw=0.6),
+    )
+    ax.text(
+        -1130,
+        -290,
+        "camera: ~3 m in front, lens axis at hook height (1.26 m)",
+        fontsize=8,
+        color="#333333",
+    )
 
     ax.set_xlim(-1180, 1180)
     ax.set_ylim(-310, 200)

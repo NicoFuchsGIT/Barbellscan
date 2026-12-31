@@ -59,8 +59,13 @@ def main():
     out = pd.DataFrame(rows)
     out.to_csv(ROOT / "paper/beam_check.csv", index=False)
     print(out.round(2).to_string(index=False))
-    print(out.groupby("category")[["model_dring_405_mm", "measured_dring_405_mm",
-                                   "ratio_measured_model"]].mean().round(2))
+    print(
+        out.groupby("category")[
+            ["model_dring_405_mm", "measured_dring_405_mm", "ratio_measured_model"]
+        ]
+        .mean()
+        .round(2)
+    )
 
 
 if __name__ == "__main__":

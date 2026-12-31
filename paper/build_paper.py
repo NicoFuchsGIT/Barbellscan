@@ -189,7 +189,8 @@ EQUATIONS = {
 PLOTS = ROOT / "data" / "plots"
 FIGS = {
     "schematic": (
-        HERE / "figures" / "setup_schematic.png", 16.0,
+        HERE / "figures" / "setup_schematic.png",
+        16.0,
         "Measurement set-up and definition of the deflection measures",
         " (bending exaggerated). D~1~: perpendicular distance of the centre tape from the chord "
         "through the two end-cap balls; D~ring~: distance of the centre tape from the chord "
@@ -197,32 +198,37 @@ FIGS = {
         "(±362.5 mm). Own illustration.",
     ),
     "protocol": (
-        PLOTS / "loading_protocol.png", 14.5,
+        PLOTS / "loading_protocol.png",
+        14.5,
         "Loading protocol of one cycle",
         ". One photograph was taken at each of the 17 steps. The added mass comprises plates and "
         "collars on both sides and excludes the mass of the bar. Each bar was measured in three "
         "cycles, and the tapes were reapplied between cycles. Own illustration.",
     ),
     "overview": (
-        PLOTS / "load_deflection_overview.png", 14.5,
+        PLOTS / "load_deflection_overview.png",
+        14.5,
         "Centre deflection ΔD~1~ against added mass for all 13 bars",
         ". Loading branch, mean ± SD of three cycles per bar. The SD is often smaller than the "
         "marker. Marker shape and colour indicate the bar category. Own data.",
     ),
     "compliance": (
-        PLOTS / "compliance_by_bar.png", 14.0,
+        PLOTS / "compliance_by_bar.png",
+        14.0,
         "Compliance c of each bar",
         ". Mean ± SD of three cycles per bar, sorted by compliance. The SD is often smaller than "
         "the marker. The 95 % CIs are given in Table 3. Own data.",
     ),
     "h1": (
-        PLOTS / "h1_groups.png", 10.5,
+        PLOTS / "h1_groups.png",
+        10.5,
         "Compliance of power bars (n = 8) and deadlift bars (n = 3)",
         ". Mean ± SD between the bars of each group; each bar entered as the mean of its three "
         "cycles. Exact one-sided permutation test over all 165 assignments. Own data.",
     ),
     "h2": (
-        PLOTS / "h2_elasticity.png", 16.0,
+        PLOTS / "h2_elasticity.png",
+        16.0,
         "Elasticity criteria of H2 for each bar",
         " (mean of three cycles with 95 % CI). Left: non-linearity of ΔD~ring~ against the "
         "load moment at eight plates per side; centre: residual deflection ΔD~1~ after "
@@ -230,13 +236,15 @@ FIGS = {
         "area: ±MDC~95~. Own data.",
     ),
     "gridA": (
-        PLOTS / "load_deflection_grid.png", 16.0,
+        PLOTS / "load_deflection_grid.png",
+        16.0,
         "Centre deflection ΔD~1~ against added mass for each bar",
         ". Mean ± SD of three cycles at each step; filled markers: loading, open markers: "
         "unloading; line: OLS fit on the loading branch. Own data.",
     ),
     "gridB": (
-        PLOTS / "dring_vs_moment_grid.png", 16.0,
+        PLOTS / "dring_vs_moment_grid.png",
+        16.0,
         "Ring-chord deflection ΔD~ring~ against the load moment M for each bar",
         ". Mean ± SD of three cycles at each step; filled markers: loading, open markers: "
         "unloading. Own data.",
@@ -296,12 +304,14 @@ def set_lang(run_el, lang=LANG):
 
 def add_field(par, instr, cached, bold=False):
     """Complex field with cached result."""
+
     def r(child):
         run = par.add_run()
         if bold:
             run.bold = True
         run._r.append(child)
         return run
+
     r(el("w:fldChar", **{"w:fldCharType": "begin"}))
     it = el("w:instrText")
     it.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
@@ -362,9 +372,7 @@ class Numbers:
         return ", ".join(parts)
 
 
-TOKEN = re.compile(
-    r"(\[@[^\]]+\]|@(?:fig|tab|eq):\w+|\*[^*]+\*|~[^~]+~|\^[^^]+\^|⟦[^⟧]+⟧)"
-)
+TOKEN = re.compile(r"(\[@[^\]]+\]|@(?:fig|tab|eq):\w+|\*[^*]+\*|~[^~]+~|\^[^^]+\^|⟦[^⟧]+⟧)")
 
 
 def add_rich(par, text, nums: Numbers | None = None, size=None, italic_all=False):
@@ -420,14 +428,19 @@ def equations_omml():
         if rpr.find(f"{{{M}}}nor") is not None:
             for sty in rpr.findall(f"{{{M}}}sty"):
                 rpr.remove(sty)
-    orders = {"dPr": ["begChr", "sepChr", "endChr", "grow", "shp", "ctrlPr"],
-              "mPr": ["baseJc", "plcHide", "rSpRule", "cGpRule", "rSp", "cSp", "cGp", "mcs",
-                      "ctrlPr"],
-              "mcPr": ["count", "mcJc"]}
+    orders = {
+        "dPr": ["begChr", "sepChr", "endChr", "grow", "shp", "ctrlPr"],
+        "mPr": ["baseJc", "plcHide", "rSpRule", "cGpRule", "rSp", "cSp", "cGp", "mcs", "ctrlPr"],
+        "mcPr": ["count", "mcJc"],
+    }
     for tag, order in orders.items():
         for pr in root.iter(f"{{{M}}}{tag}"):
-            kids = sorted(pr, key=lambda c, o=order: o.index(etree.QName(c).localname)
-                          if etree.QName(c).localname in o else 99)
+            kids = sorted(
+                pr,
+                key=lambda c, o=order: (
+                    o.index(etree.QName(c).localname) if etree.QName(c).localname in o else 99
+                ),
+            )
             for c in kids:
                 pr.append(c)
     paras = root.findall(f".//{{{M}}}oMathPara")
@@ -457,10 +470,13 @@ def set_table_borders(table, inner=True):
         if not inner and side in ("insideH", "insideV", "left", "right"):
             b.append(el(f"w:{side}", **{"w:val": "nil"}))
         else:
-            b.append(el(f"w:{side}", **{"w:val": "single", "w:sz": 4, "w:space": 0,
-                                         "w:color": "000000"}))
-    after = [qn(f"w:{t}") for t in ("shd", "tblLayout", "tblCellMar", "tblLook", "tblCaption",
-                                    "tblDescription")]
+            b.append(
+                el(f"w:{side}", **{"w:val": "single", "w:sz": 4, "w:space": 0, "w:color": "000000"})
+            )
+    after = [
+        qn(f"w:{t}")
+        for t in ("shd", "tblLayout", "tblCellMar", "tblLook", "tblCaption", "tblDescription")
+    ]
     nxt = next((c for c in tblpr if c.tag in after), None)
     if nxt is not None:
         nxt.addprevious(b)
@@ -500,94 +516,133 @@ def load_tables():
 
 
 SHORT = {
-    "texas_power": "Texas Power", "ohio_power": "Ohio Power", "ivanko_power": "Ivanko Power",
-    "leoko_power": "Leoko Power", "eleiko_comp_2016": "Eleiko Competition 2016",
-    "eleiko_comp_2026": "Eleiko Competition 2026", "eleiko_training_2016": "Eleiko Training 2016",
-    "eleiko_training_2026": "Eleiko Training 2026", "texas_deadlift": "Texas Deadlift",
-    "ohio_deadlift": "Ohio Deadlift", "bastard_deadlift": "Bastard Deadlift",
-    "texas_squat": "Texas Squat", "zkc_iwf": "ZKC IWF",
+    "texas_power": "Texas Power",
+    "ohio_power": "Ohio Power",
+    "ivanko_power": "Ivanko Power",
+    "leoko_power": "Leoko Power",
+    "eleiko_comp_2016": "Eleiko Competition 2016",
+    "eleiko_comp_2026": "Eleiko Competition 2026",
+    "eleiko_training_2016": "Eleiko Training 2016",
+    "eleiko_training_2026": "Eleiko Training 2026",
+    "texas_deadlift": "Texas Deadlift",
+    "ohio_deadlift": "Ohio Deadlift",
+    "bastard_deadlift": "Bastard Deadlift",
+    "texas_squat": "Texas Squat",
+    "zkc_iwf": "ZKC IWF",
 }
-CAT = {"power": "Power", "deadlift": "Deadlift", "squat": "Squat",
-       "weightlifting": "Weightlifting"}
+CAT = {"power": "Power", "deadlift": "Deadlift", "squat": "Squat", "weightlifting": "Weightlifting"}
 
 TABLE_CAPTIONS = {
-    "bars": ("Barbells tested",
-             ". Nominal manufacturer specifications; d: shaft diameter, L: total length, "
-             "m: bar mass. All ring markings 810 mm apart, except ZKC IWF (910 mm). The short "
-             "names are used in the figures."),
-    "reliability": ("Reliability of the outcomes across the three loading cycles",
-                    " (13 bars, 39 cycles): intraclass correlation coefficient ICC(1,1), "
-                    "standard error of measurement (SEM) and minimal detectable change "
-                    "(MDC~95~). Own data."),
-    "results": ("Compliance, apparent stiffness and deflection at 405 kg for each bar",
-                ". Bars: mean ± SD of three cycles, 95 % CI of c in brackets. Categories: "
-                "mean ± SD between bars. c: compliance, k: apparent stiffness, ΔD~1~: "
-                "centre deflection, ΔD~ring~: ring-chord deflection (ZKC: ring tapes "
-                "±455 mm). Own data."),
-    "beam": ("Measured ring-chord deflection at 405 kg compared with an Euler–Bernoulli "
-             "beam model",
-             " (nominal shaft diameters, E = 205 GPa, supports at ±362.5 mm). Category "
-             "means; range over bars in brackets. Own calculation."),
+    "bars": (
+        "Barbells tested",
+        ". Nominal manufacturer specifications; d: shaft diameter, L: total length, "
+        "m: bar mass. All ring markings 810 mm apart, except ZKC IWF (910 mm). The short "
+        "names are used in the figures.",
+    ),
+    "reliability": (
+        "Reliability of the outcomes across the three loading cycles",
+        " (13 bars, 39 cycles): intraclass correlation coefficient ICC(1,1), "
+        "standard error of measurement (SEM) and minimal detectable change "
+        "(MDC~95~). Own data.",
+    ),
+    "results": (
+        "Compliance, apparent stiffness and deflection at 405 kg for each bar",
+        ". Bars: mean ± SD of three cycles, 95 % CI of c in brackets. Categories: "
+        "mean ± SD between bars. c: compliance, k: apparent stiffness, ΔD~1~: "
+        "centre deflection, ΔD~ring~: ring-chord deflection (ZKC: ring tapes "
+        "±455 mm). Own data.",
+    ),
+    "beam": (
+        "Measured ring-chord deflection at 405 kg compared with an Euler–Bernoulli beam model",
+        " (nominal shaft diameters, E = 205 GPa, supports at ±362.5 mm). Category "
+        "means; range over bars in brackets. Own calculation.",
+    ),
 }
 
 
 def build_table(doc, key, nums, data):
     bars, stats, cats, rel, beam = data
     if key == "bars":
-        hdr = ["Bar (short name)", "Model", "Manufacturer", "Category", "d (mm)", "L (mm)",
-               "m (kg)"]
+        hdr = [
+            "Bar (short name)",
+            "Model",
+            "Manufacturer",
+            "Category",
+            "d (mm)",
+            "L (mm)",
+            "m (kg)",
+        ]
         rows = []
         for b in bars:
-            rows.append([SHORT[b["bar_id"]], b["name"], b["manufacturer"], CAT[b["category"]],
-                         f"{b['shaft_diameter_mm']:g}", f"{b['total_length_mm']:g}",
-                         f"{b['mass_kg']:g}"])
+            rows.append(
+                [
+                    SHORT[b["bar_id"]],
+                    b["name"],
+                    b["manufacturer"],
+                    CAT[b["category"]],
+                    f"{b['shaft_diameter_mm']:g}",
+                    f"{b['total_length_mm']:g}",
+                    f"{b['mass_kg']:g}",
+                ]
+            )
         widths = [2.6, 4.4, 3.4, 1.9, 1.2, 1.4, 1.1]
     elif key == "reliability":
         hdr = ["Outcome", "ICC(1,1)", "SEM", "MDC~95~"]
-        lab = {"compliance_mm_per_100kg": ("Compliance c (mm/100 kg)", 4, 2),
-               "delta_d1_peak_mm": ("ΔD~1~ at 405 kg (mm)", 4, 2),
-               "delta_dring_peak_mm": ("ΔD~ring~ at 405 kg (mm)", 3, 2)}
+        lab = {
+            "compliance_mm_per_100kg": ("Compliance c (mm/100 kg)", 4, 2),
+            "delta_d1_peak_mm": ("ΔD~1~ at 405 kg (mm)", 4, 2),
+            "delta_dring_peak_mm": ("ΔD~ring~ at 405 kg (mm)", 3, 2),
+        }
         rows = []
         for q, (name, nd_icc, nd) in lab.items():
             r = rel.loc[q]
             rows.append([name, fmt(r["icc_1_1"], nd_icc), fmt(r["sem"], nd), fmt(r["mdc95"], nd)])
         widths = [6.0, 2.5, 2.5, 2.5]
     elif key == "results":
-        hdr = ["Bar", "c (mm/100 kg)", "k (kg/mm)", "ΔD~1~ 405 kg (mm)",
-               "ΔD~ring~ 405 kg (mm)"]
+        hdr = ["Bar", "c (mm/100 kg)", "k (kg/mm)", "ΔD~1~ 405 kg (mm)", "ΔD~ring~ 405 kg (mm)"]
         rows = []
         order = ["power", "deadlift", "squat", "weightlifting"]
         for cat in order:
             sub = stats[stats.category == cat].sort_values("compliance_mm_per_100kg_mean")
             for bid, r in sub.iterrows():
-                rows.append([
-                    SHORT[bid],
-                    f"{fmt(r.compliance_mm_per_100kg_mean)} ± "
-                    f"{fmt(r.compliance_mm_per_100kg_sd)} [{fmt(r.compliance_mm_per_100kg_ci_low)}"
-                    f", {fmt(r.compliance_mm_per_100kg_ci_high)}]",
-                    fmt(r.stiffness_kg_per_mm),
-                    f"{fmt(r.delta_d1_peak_mm_mean, 1)} ± {fmt(r.delta_d1_peak_mm_sd, 1)}",
-                    f"{fmt(r.delta_dring_peak_mm_mean, 1)} ± "
-                    f"{fmt(r.delta_dring_peak_mm_sd, 1)}",
-                ])
+                rows.append(
+                    [
+                        SHORT[bid],
+                        f"{fmt(r.compliance_mm_per_100kg_mean)} ± "
+                        f"{fmt(r.compliance_mm_per_100kg_sd)} "
+                        f"[{fmt(r.compliance_mm_per_100kg_ci_low)}"
+                        f", {fmt(r.compliance_mm_per_100kg_ci_high)}]",
+                        fmt(r.stiffness_kg_per_mm),
+                        f"{fmt(r.delta_d1_peak_mm_mean, 1)} ± {fmt(r.delta_d1_peak_mm_sd, 1)}",
+                        f"{fmt(r.delta_dring_peak_mm_mean, 1)} ± "
+                        f"{fmt(r.delta_dring_peak_mm_sd, 1)}",
+                    ]
+                )
             c = cats.loc[cat]
             n = int(c.n_bars)
             if n > 1:
                 k = 100 / sub.compliance_mm_per_100kg_mean
-                rows.append([
-                    f"**{CAT[cat]} bars (n = {n})**",
-                    f"{fmt(c.compliance_mm_per_100kg_mean)} ± "
-                    f"{fmt(c.compliance_mm_per_100kg_mean_sd_between_bars)}",
-                    f"{fmt(k.mean())} ± {fmt(k.std())}",
-                    f"{fmt(c.delta_d1_peak_mm_mean, 1)} ± "
-                    f"{fmt(c.delta_d1_peak_mm_mean_sd_between_bars, 1)}",
-                    f"{fmt(c.delta_dring_peak_mm_mean, 1)} ± "
-                    f"{fmt(c.delta_dring_peak_mm_mean_sd_between_bars, 1)}",
-                ])
+                rows.append(
+                    [
+                        f"**{CAT[cat]} bars (n = {n})**",
+                        f"{fmt(c.compliance_mm_per_100kg_mean)} ± "
+                        f"{fmt(c.compliance_mm_per_100kg_mean_sd_between_bars)}",
+                        f"{fmt(k.mean())} ± {fmt(k.std())}",
+                        f"{fmt(c.delta_d1_peak_mm_mean, 1)} ± "
+                        f"{fmt(c.delta_d1_peak_mm_mean_sd_between_bars, 1)}",
+                        f"{fmt(c.delta_dring_peak_mm_mean, 1)} ± "
+                        f"{fmt(c.delta_dring_peak_mm_mean_sd_between_bars, 1)}",
+                    ]
+                )
         widths = [3.5, 4.4, 2.5, 2.8, 2.8]
     elif key == "beam":
-        hdr = ["Category", "d (mm)", "Model ΔD~ring~ (mm)", "Measured ΔD~ring~ (mm)",
-               "Measured/model"]
+        hdr = [
+            "Category",
+            "d (mm)",
+            "Model ΔD~ring~ (mm)",
+            "Measured ΔD~ring~ (mm)",
+            "Measured/model",
+        ]
         rows = []
         for cat in ["power", "deadlift", "squat", "weightlifting"]:
             s = beam[beam.category == cat]
@@ -595,10 +650,18 @@ def build_table(doc, key, nums, data):
             dtxt = "/".join(f"{d:g}" for d in sorted(s.d_mm.unique()))
             ratio = fmt(s.ratio_measured_model.mean())
             if n > 1:
-                ratio += (f" [{fmt(s.ratio_measured_model.min())}–"
-                          f"{fmt(s.ratio_measured_model.max())}]")
-            rows.append([f"{CAT[cat]} (n = {n})", dtxt, fmt(s.model_dring_405_mm.mean()),
-                         fmt(s.measured_dring_405_mm.mean()), ratio])
+                ratio += (
+                    f" [{fmt(s.ratio_measured_model.min())}–{fmt(s.ratio_measured_model.max())}]"
+                )
+            rows.append(
+                [
+                    f"{CAT[cat]} (n = {n})",
+                    dtxt,
+                    fmt(s.model_dring_405_mm.mean()),
+                    fmt(s.measured_dring_405_mm.mean()),
+                    ratio,
+                ]
+            )
         widths = [3.4, 1.8, 3.4, 3.6, 3.6]
     t = doc.add_table(rows=1 + len(rows), cols=len(hdr))
     set_table_borders(t)
@@ -609,10 +672,16 @@ def build_table(doc, key, nums, data):
         for ci, v in enumerate(row):
             bold = v.startswith("**")
             v = v.strip("*")
-            cell_text(t.rows[ri].cells[ci], v, bold=bold, nums=nums,
-                      align=WD_ALIGN_PARAGRAPH.LEFT if ci == 0 or key == "bars" and ci < 4
-                      else WD_ALIGN_PARAGRAPH.CENTER,
-                      shade="F2F2F2" if bold else None)
+            cell_text(
+                t.rows[ri].cells[ci],
+                v,
+                bold=bold,
+                nums=nums,
+                align=WD_ALIGN_PARAGRAPH.LEFT
+                if ci == 0 or key == "bars" and ci < 4
+                else WD_ALIGN_PARAGRAPH.CENTER,
+                shade="F2F2F2" if bold else None,
+            )
     set_col_widths(t, widths)
     for row in t.rows:
         row._tr.get_or_add_trPr().append(el("w:cantSplit"))
@@ -740,8 +809,11 @@ def replace_par_text(p, text, lang="de-AT", highlight=False):
 
 def replace_text_only(p_el, text):
     """Replace the visible text of a heading but keep drawings and page breaks."""
-    ts = [t for t in p_el.iter(qn("w:t"))
-          if not any(a.tag == qn("w:txbxContent") for a in t.iterancestors())]
+    ts = [
+        t
+        for t in p_el.iter(qn("w:t"))
+        if not any(a.tag == qn("w:txbxContent") for a in t.iterancestors())
+    ]
     ts[0].text = text
     for t in ts[1:]:
         t.text = ""
@@ -782,13 +854,31 @@ def build(pages: dict[str, int] | None = None):
     # ask Word to refresh fields (TOC, lists, cross-references) when the file is opened
     settings = doc.settings.element
     upd = el("w:updateFields", **{"w:val": "true"})
-    later = {qn(f"w:{t}") for t in ("hdrShapeDefaults", "footnotePr", "endnotePr", "compat",
-                                    "docVars", "rsids", "attachedSchema", "themeFontLang",
-                                    "clrSchemeMapping", "doNotIncludeSubdocsInStats",
-                                    "doNotAutoCompressPictures", "forceUpgrade", "captions",
-                                    "readModeInkLockDown", "smartTagType", "schemaLibrary",
-                                    "shapeDefaults", "doNotEmbedSmartTags", "decimalSymbol",
-                                    "listSeparator")} | {f"{{{M}}}mathPr"}
+    later = {
+        qn(f"w:{t}")
+        for t in (
+            "hdrShapeDefaults",
+            "footnotePr",
+            "endnotePr",
+            "compat",
+            "docVars",
+            "rsids",
+            "attachedSchema",
+            "themeFontLang",
+            "clrSchemeMapping",
+            "doNotIncludeSubdocsInStats",
+            "doNotAutoCompressPictures",
+            "forceUpgrade",
+            "captions",
+            "readModeInkLockDown",
+            "smartTagType",
+            "schemaLibrary",
+            "shapeDefaults",
+            "doNotEmbedSmartTags",
+            "decimalSymbol",
+            "listSeparator",
+        )
+    } | {f"{{{M}}}mathPr"}
     nxt = next((c for c in settings if c.tag in later), None)
     if nxt is not None:
         nxt.addprevious(upd)
@@ -799,15 +889,20 @@ def build(pages: dict[str, int] | None = None):
 
     # --- title page -------------------------------------------------------------------------
     replace_par_text(P(els[4]), "SEMINARARBEIT", highlight=True)
-    replace_par_text(P(els[5]), "im Rahmen der Lehrveranstaltung ⟦Name der LV⟧"
-                     .replace("⟦", "[").replace("⟧", "]"), highlight=True)
-    replace_par_text(P(els[6]), "im Studiengang Human Factors and Sports Engineering",
-                     highlight=True)
+    replace_par_text(
+        P(els[5]),
+        "im Rahmen der Lehrveranstaltung ⟦Name der LV⟧".replace("⟦", "[").replace("⟧", "]"),
+        highlight=True,
+    )
+    replace_par_text(
+        P(els[6]), "im Studiengang Human Factors and Sports Engineering", highlight=True
+    )
     replace_par_text(P(els[7]), TITLE, lang=LANG)
     replace_par_text(P(els[8]), "Ausgeführt von: Nico Fuchs")
     replace_par_text(P(els[9]), "Personenkennzeichen: [XXXXXXXXXX]", highlight=True)
-    replace_par_text(P(els[11]), "BetreuerInnen: Markus Eckelt, MSc; Alexander Renner, MSc",
-                     highlight=True)
+    replace_par_text(
+        P(els[11]), "BetreuerInnen: Markus Eckelt, MSc; Alexander Renner, MSc", highlight=True
+    )
     replace_par_text(P(els[13]), "Wien, [Datum]", highlight=True)
 
     # --- Kurzfassung / Abstract / Danksagung -------------------------------------------------
@@ -824,9 +919,13 @@ def build(pages: dict[str, int] | None = None):
     set_textbox_keywords(els[32], "Schlagwort1", KEYWORDS_DE.split(": ", 1)[1])
     set_textbox_keywords(els[41], "Keyword1", KEYWORDS_EN.split(": ", 1)[1])
     replace_text_only(els[41], "Acknowledgements")
-    replace_par_text(P(els[42]), "[Optional: acknowledgements, e.g. to the gym that provided "
-                     "the barbells and the monolift, and to the supervisors.]", lang=LANG,
-                     highlight=True)
+    replace_par_text(
+        P(els[42]),
+        "[Optional: acknowledgements, e.g. to the gym that provided "
+        "the barbells and the monolift, and to the supervisors.]",
+        lang=LANG,
+        highlight=True,
+    )
     for e in els[43:46]:
         e.getparent().remove(e)
     replace_text_only(els[48], "Table of Contents")
@@ -846,15 +945,18 @@ def build(pages: dict[str, int] | None = None):
                 counters[j] = 0
             number = ".".join(str(c) for c in counters[:lvl])
             headings.append((lvl, number, b[2], f"_TocH_{len(headings)}"))
-    back = [("References", "_TocB_refs"), ("List of Figures", "_TocB_lof"),
-            ("List of Tables", "_TocB_lot"), ("List of Abbreviations", "_TocB_abbr"),
-            ("Documentation of AI-based Tools", "_TocB_ai"),
-            ("Appendix A: Load–deflection curves", "_TocB_appA"),
-            ("Appendix B: Ring-chord deflection curves", "_TocB_appB")]
+    back = [
+        ("References", "_TocB_refs"),
+        ("List of Figures", "_TocB_lof"),
+        ("List of Tables", "_TocB_lot"),
+        ("List of Abbreviations", "_TocB_abbr"),
+        ("Documentation of AI-based Tools", "_TocB_ai"),
+        ("Appendix A: Load–deflection curves", "_TocB_appA"),
+        ("Appendix B: Ring-chord deflection curves", "_TocB_appB"),
+    ]
     toc_entries = [(lvl, f"{num}\t{t}", bm, pages.get(bm, "")) for lvl, num, t, bm in headings]
     toc_entries += [(1, t, bm, pages.get(bm, "")) for t, bm in back]
-    toc_pars = toc_block(doc, 'TOC \\o "1-3" \\h \\z \\u', toc_entries,
-                         lambda lvl: f"toc {lvl}")
+    toc_pars = toc_block(doc, 'TOC \\o "1-3" \\h \\z \\u', toc_entries, lambda lvl: f"toc {lvl}")
     for p, (lvl, *_rest) in zip(toc_pars, toc_entries, strict=True):
         if lvl in (1, 3):
             p.paragraph_format.tab_stops.add_tab_stop(Cm(0.6 if lvl == 1 else 1.7))
@@ -936,13 +1038,16 @@ def build(pages: dict[str, int] | None = None):
 
     # --- lists of figures and tables -----------------------------------------------------------
     back_heading(*back[1])
-    lof = [(1, f"Figure {n}: {FIGS[k][2]}", f"_TocFigure_{k}", pages.get(f"_TocFigure_{k}", ""))
-           for k, n in sorted(nums.fig.items(), key=lambda kv: kv[1])]
+    lof = [
+        (1, f"Figure {n}: {FIGS[k][2]}", f"_TocFigure_{k}", pages.get(f"_TocFigure_{k}", ""))
+        for k, n in sorted(nums.fig.items(), key=lambda kv: kv[1])
+    ]
     pars = toc_block(doc, 'TOC \\h \\z \\c "Figure"', lof, lambda _lvl: "table of figures")
     back_heading(*back[2])
-    lot = [(1, f"Table {n}: {TABLE_CAPTIONS[k][0]}", f"_TocTable_{k}",
-            pages.get(f"_TocTable_{k}", ""))
-           for k, n in sorted(nums.tab.items(), key=lambda kv: kv[1])]
+    lot = [
+        (1, f"Table {n}: {TABLE_CAPTIONS[k][0]}", f"_TocTable_{k}", pages.get(f"_TocTable_{k}", ""))
+        for k, n in sorted(nums.tab.items(), key=lambda kv: kv[1])
+    ]
     pars += toc_block(doc, 'TOC \\h \\z \\c "Table"', lot, lambda _lvl: "table of figures")
     for p in pars:
         p.paragraph_format.space_after = Pt(6)
@@ -986,9 +1091,12 @@ def build(pages: dict[str, int] | None = None):
         tbl.append(row)
     body.insert(list(body).index(body[-1]), tbl)
     note = doc.add_paragraph(style="Normal")
-    add_rich(note, "⟦Check against the current FH Technikum Wien guideline on AI "
-             "documentation and add any further tools used (e.g. translation or spell "
-             "checking).⟧")
+    add_rich(
+        note,
+        "⟦Check against the current FH Technikum Wien guideline on AI "
+        "documentation and add any further tools used (e.g. translation or spell "
+        "checking).⟧",
+    )
 
     # --- appendices ----------------------------------------------------------------------------
     back_heading(*back[5])
@@ -998,8 +1106,12 @@ def build(pages: dict[str, int] | None = None):
 
     doc.save(str(OUT))
     # drop ZIP folder entries (Word on co-editing services refuses them)
-    subprocess.run(["zip", "-q", "-d", str(OUT), "*/"], check=False,
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.run(
+        ["zip", "-q", "-d", str(OUT), "*/"],
+        check=False,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
     return headings, back, nums
 
 
@@ -1011,14 +1123,21 @@ def render_pdf(path: Path) -> Path:
     outdir = path.parent
     sys_python = "/usr/local/bin/python3" if Path("/usr/local/bin/python3").exists() else "python3"
     cmd = ([sys_python, str(soffice)] if soffice else ["soffice"]) + [
-        "--headless", "--convert-to", "pdf", "--outdir", str(outdir), str(path)]
+        "--headless",
+        "--convert-to",
+        "pdf",
+        "--outdir",
+        str(outdir),
+        str(path),
+    ]
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return path.with_suffix(".pdf")
 
 
 def page_numbers(pdf: Path, headings, back, nums):
-    txt = subprocess.run(["pdftotext", "-layout", str(pdf), "-"], capture_output=True,
-                         text=True, check=True).stdout
+    txt = subprocess.run(
+        ["pdftotext", "-layout", str(pdf), "-"], capture_output=True, text=True, check=True
+    ).stdout
     pages = txt.split("\f")
 
     def printed(i):  # printed page number = last number on the page
@@ -1040,8 +1159,11 @@ def page_numbers(pdf: Path, headings, back, nums):
 
     toc_page = next(i for i, p in enumerate(pages) if "Table of Contents" in p)
     for _lvl, num, title, bm in headings:
-        find(r"^" + re.escape(num) + r" " + re.escape(norm(re.sub(r"[*~^]", "", title))[:40]),
-             bm, toc_page + 1)
+        find(
+            r"^" + re.escape(num) + r" " + re.escape(norm(re.sub(r"[*~^]", "", title))[:40]),
+            bm,
+            toc_page + 1,
+        )
     for title, bm in back:
         find(r"^" + re.escape(title[:30]), bm, toc_page + 1)
     for key, n in nums.fig.items():
