@@ -1,0 +1,10 @@
+comparison,total,absolute,normalized,absolute_end_scale,normalized_end_scale
+power-power,28,17,16,14,14
+deadlift-deadlift,3,2,2,2,2
+power-deadlift,24,24,24,24,24
+power-squat,8,7,2,7,2
+power-weightlifting,8,6,6,6,6
+deadlift-squat,3,3,3,3,3
+deadlift-weightlifting,3,3,3,3,3
+squat-weightlifting,1,0,1,0,1
+total,78,62,57,59,55
