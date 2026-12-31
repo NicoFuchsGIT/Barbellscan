@@ -1,0 +1,20 @@
+# Angaben aus Table 1 des Manuskripts "Static Load-Deflection Behavior Across Barbell Types".
+# Nur für `barbellscan paper-stats`; alles Übrige (Kategorie, Ringabstand) kommt aus bars.yaml.
+codes:
+  eleiko_comp_2016: ELE-C16
+  eleiko_comp_2026: ELE-C26
+  eleiko_training_2016: ELE-T16
+  eleiko_training_2026: ELE-T26
+  ivanko_power: IVA-P
+  leoko_power: LEO-P
+  ohio_power: ROG-P
+  texas_power: TEX-P
+  ohio_deadlift: ROG-D
+  bastard_deadlift: SS-D
+  texas_deadlift: TEX-D
+  texas_squat: TEX-S
+  zkc_iwf: ZKC-W
+
+# Gesamtlängen, die in Table 1 von bars.yaml abweichen (mm)
+total_length_mm:
+  texas_deadlift: 2311.4   # bars.yaml: 2349.5 (Regel dazu in ANALYSIS_PLAN Abschnitt 9)

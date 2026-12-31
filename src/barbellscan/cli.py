@@ -196,6 +196,33 @@ def stats(
     typer.echo(f"Tabellen ({', '.join(tables)}) -> {out_dir}")
 
 
+@app.command("paper-stats")
+def paper_stats(
+    deflection: Path = Path("data/derived/deflection.csv"),
+    out_dir: Path = Path("data/derived/paper_stats"),
+    bars: Path = BARS,
+    analysis: Path = ANALYSIS,
+    paper: Path = Path("config/paper.yaml"),
+) -> None:
+    """Statistik des Manuskripts (Methods 2.5): Steigungen, Paarvergleiche, Sensitivität."""
+    from .paper_stats import load_specs, run_paper
+
+    specs = load_specs(load_bars(bars), paper)
+    tables = run_paper(
+        pd.read_csv(deflection, dtype={"cycle": str}), specs, load_analysis(analysis)
+    )
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for name, frame in tables.items():
+        frame.to_csv(out_dir / f"{name}.csv", index=False)
+    for r in tables["type_comparison"].itertuples():
+        typer.echo(
+            f"Deadlift − Power, {r.outcome}: {r.diff:.3f} "
+            f"[{r.ci_low:.3f}, {r.ci_high:.3f}], p = {r.p_perm:.3f}"
+        )
+    typer.echo(tables["significance_counts"].to_string(index=False))
+    typer.echo(f"Tabellen ({', '.join(tables)}) -> {out_dir}")
+
+
 @app.command()
 def plot(
     deflection: Path = Path("data/derived/deflection.csv"),

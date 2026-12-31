@@ -1,0 +1,15 @@
+quantity,value
+n_photos,663.0
+n_measured,662.0
+n_loading_pairs,272.0
+unloading_minus_loading_mean_mm,0.35294230787260844
+unloading_minus_loading_mean_abs_mm,0.5992328893478384
+n_residual,39.0
+residual_mean_mm,0.18948865248324415
+residual_sd_mm,0.43123359459287774
+residual_min_mm,-0.540857781463886
+residual_max_mm,1.268747224330769
+n_slopes,39.0
+r2_median,0.9944336733536328
+r2_min,0.9920775787770498
+r2_max,0.9964345825580107
